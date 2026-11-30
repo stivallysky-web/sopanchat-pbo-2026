@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c4a6e">
+    <title>Registrasi Mahasiswa - SopanChat IT Del</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c4a6e'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='bold' fill='white' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+        .field:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 4px rgba(2,132,199,.12); }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100">
+<div class="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
+    <div class="mb-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-800 text-base font-black text-white shadow">SC</div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-900">SopanChat IT Del</h1>
+                <p class="text-xs text-slate-500">Registrasi akun mahasiswa</p>
+            </div>
+        </div>
+        <a href="/login" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke login
+        </a>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
+        <div class="bg-gradient-to-r from-sky-900 via-sky-800 to-cyan-700 px-6 py-5 text-white sm:px-8">
+            <h2 class="text-xl font-bold">Buat akun mahasiswa</h2>
+            <p class="mt-1 text-sm text-sky-100">Isi identitas sekali saja. Data asrama, kakak asuh, dan pembina dapat diperbarui kapan saja di menu Profil.</p>
+        </div>
+
+        <div class="p-5 sm:p-8">
+            <div th:if="${error}" class="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800" role="alert">
+                <i class="fa-solid fa-circle-exclamation mt-0.5 text-rose-500"></i>
+                <span th:text="${error}">Pesan error</span>
+            </div>
+
+            <form action="/register" method="post" class="space-y-6" onsubmit="return validateRegister(this)">
+                <!-- Status -->
+                <div>
+                    <p class="mb-2 text-sm font-semibold text-slate-800">Status Tingkat Mahasiswa <span class="text-rose-500">*</span></p>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="status-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-200 bg-white p-3.5 transition hover:border-sky-300">
+                            <input type="radio" name="tipeMahasiswa" value="MABA" checked onchange="updateStatusCards()" class="mt-1 accent-sky-700">
+                            <span>
+                                <span class="block text-sm font-semibold text-slate-900">MABA (Tingkat 1)</span>
+                                <span class="mt-0.5 block text-xs text-slate-500">Izin asrama melalui Abang/Kakak Asuh.</span>
+                            </span>
+                        </label>
+                        <label class="status-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-200 bg-white p-3.5 transition hover:border-sky-300">
+                            <input type="radio" name="tipeMahasiswa" value="REGULER" onchange="updateStatusCards()" class="mt-1 accent-sky-700">
+                            <span>
+                                <span class="block text-sm font-semibold text-slate-900">Mahasiswa Reguler (Tingkat 2&ndash;4)</span>
+                                <span class="mt-0.5 block text-xs text-slate-500">Izin asrama langsung ke Pembina Asrama.</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Identitas -->
+                <div>
+                    <p class="mb-2 text-sm font-semibold text-slate-800">Identitas Akademik</p>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="nim" class="mb-1.5 block text-sm font-medium text-slate-700">NIM <span class="text-rose-500">*</span></label>
+                            <input id="nim" type="text" name="nim" required autocomplete="username" placeholder="Contoh: 11S25050"
+                                   th:value="${formNim}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="namaLengkap" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Lengkap <span class="text-rose-500">*</span></label>
+                            <input id="namaLengkap" type="text" name="namaLengkap" required placeholder="Sesuai CIS IT Del"
+                                   th:value="${formNama}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="prodi" class="mb-1.5 block text-sm font-medium text-slate-700">Program Studi <span class="text-rose-500">*</span></label>
+                            <input id="prodi" type="text" name="prodi" required placeholder="Contoh: S1 Informatika"
+                                   th:value="${formProdi}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="kelas" class="mb-1.5 block text-sm font-medium text-slate-700">Kelas <span class="text-rose-500">*</span></label>
+                            <input id="kelas" type="text" name="kelas" required placeholder="Contoh: 12IF2"
+                                   th:value="${formKelas}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asrama -->
+                <div>
+                    <p class="mb-2 text-sm font-semibold text-slate-800">Data Keasramaan</p>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="namaAsrama" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Asrama <span class="text-rose-500">*</span></label>
+                            <input id="namaAsrama" type="text" name="namaAsrama" required placeholder="Contoh: Pniel / Silo / Nazareth"
+                                   th:value="${formAsrama}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="nomorKamar" class="mb-1.5 block text-sm font-medium text-slate-700">Nomor Kamar <span class="text-rose-500">*</span></label>
+                            <input id="nomorKamar" type="text" name="nomorKamar" required placeholder="Contoh: 204"
+                                   th:value="${formKamar}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="namaKontakAsrama" id="labelKontakAsrama" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Abang / Kakak Asuh <span class="text-rose-500">*</span></label>
+                            <input id="namaKontakAsrama" type="text" name="namaKontakAsrama" required placeholder="Contoh: Bang Kevin / Kak Grace"
+                                   th:value="${formKontak}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="namaDosenWali" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Dosen Wali <span class="text-slate-400">(opsional)</span></label>
+                            <input id="namaDosenWali" type="text" name="namaDosenWali" placeholder="Contoh: Bapak/Ibu Dosen Wali"
+                                   th:value="${formDosenWali}" class="field w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <p class="mb-2 text-sm font-semibold text-slate-800">Keamanan Akun</p>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">Password <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input id="password" type="password" name="password" required minlength="6" autocomplete="new-password"
+                                       placeholder="Minimal 6 karakter"
+                                       class="field w-full rounded-xl border border-slate-300 py-2.5 pl-3.5 pr-11 text-sm">
+                                <button type="button" onclick="togglePassword('password', this)"
+                                        class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+                                    <i class="fa-regular fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="konfirmasiPassword" class="mb-1.5 block text-sm font-medium text-slate-700">Konfirmasi Password <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input id="konfirmasiPassword" type="password" name="konfirmasiPassword" required minlength="6" autocomplete="new-password"
+                                       placeholder="Ulangi password"
+                                       class="field w-full rounded-xl border border-slate-300 py-2.5 pl-3.5 pr-11 text-sm">
+                                <button type="button" onclick="togglePassword('konfirmasiPassword', this)"
+                                        class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+                                    <i class="fa-regular fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="passwordHint" class="mt-1.5 hidden text-xs font-medium text-rose-600">Konfirmasi password belum sama.</p>
+                </div>
+
+                <div class="rounded-xl border border-sky-100 bg-sky-50 p-3.5 text-xs leading-relaxed text-sky-900">
+                    <i class="fa-solid fa-circle-info mr-1 text-sky-600"></i>
+                    Pastikan nama kontak asrama sesuai hierarki. Data ini dipakai untuk menentukan penerima pesan izin.
+                </div>
+
+                <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+                    <i class="fa-solid fa-user-plus"></i> Daftar &amp; Masuk Aplikasi
+                </button>
+            </form>
+
+            <p class="mt-5 text-center text-sm text-slate-600">
+                Sudah punya akun?
+                <a href="/login" class="font-semibold text-sky-700 hover:underline">Login di sini</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(id, btn) {
+        const input = document.getElementById(id);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    function updateStatusCards() {
+        const isMaba = document.querySelector('input[name="tipeMahasiswa"]:checked').value === 'MABA';
+        document.querySelectorAll('.status-card').forEach((card) => {
+            card.classList.remove('border-sky-500', 'bg-sky-50', 'ring-2', 'ring-sky-100');
+            card.classList.add('border-slate-200');
+        });
+        const selected = document.querySelector('input[name="tipeMahasiswa"]:checked').closest('.status-card');
+        if (selected) {
+            selected.classList.remove('border-slate-200');
+            selected.classList.add('border-sky-500', 'bg-sky-50', 'ring-2', 'ring-sky-100');
+        }
+
+        const label = document.getElementById('labelKontakAsrama');
+        const input = document.getElementById('namaKontakAsrama');
+        if (isMaba) {
+            label.innerHTML = 'Nama Abang / Kakak Asuh <span class="text-rose-500">*</span>';
+            input.placeholder = 'Contoh: Bang Kevin / Kak Grace';
+        } else {
+            label.innerHTML = 'Nama Pembina Asrama <span class="text-rose-500">*</span>';
+            input.placeholder = 'Contoh: Bapak/Ibu Pembina Asrama';
+        }
+    }
+
+    function validateRegister(form) {
+        const pass = form.password.value;
+        const confirm = form.konfirmasiPassword.value;
+        const hint = document.getElementById('passwordHint');
+
+        if (pass.length < 6) {
+            hint.textContent = 'Password minimal 6 karakter.';
+            hint.classList.remove('hidden');
+            form.password.focus();
+            return false;
+        }
+        if (pass !== confirm) {
+            hint.textContent = 'Konfirmasi password belum sama.';
+            hint.classList.remove('hidden');
+            form.konfirmasiPassword.focus();
+            return false;
+        }
+        hint.classList.add('hidden');
+
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Mendaftarkan...';
+        }
+        return true;
+    }
+
+    document.getElementById('konfirmasiPassword').addEventListener('input', function () {
+        const hint = document.getElementById('passwordHint');
+        if (this.value && this.value !== document.getElementById('password').value) {
+            hint.textContent = 'Konfirmasi password belum sama.';
+            hint.classList.remove('hidden');
+        } else {
+            hint.classList.add('hidden');
+        }
+    });
+
+    updateStatusCards();
+</script>
+</body>
+</html>

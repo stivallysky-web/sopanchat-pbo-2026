@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${(status != null ? status + ' - ' : '') + 'SopanChat IT Del'}">SopanChat IT Del</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c4a6e'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='bold' fill='white' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    </style>
+</head>
+<body class="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+<div class="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
+    <div class="bg-gradient-to-r from-sky-900 via-sky-800 to-cyan-700 px-6 py-5 text-white">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-black text-sky-800">SC</div>
+            <div>
+                <p class="text-sm font-bold">SopanChat IT Del</p>
+                <p class="text-[11px] text-sky-200">Asisten Izin CIS IT Del</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-6 text-center sm:p-8">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+            <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+        </div>
+        <p class="mt-4 text-4xl font-black text-slate-900" th:text="${status != null ? status : 'Error'}">500</p>
+        <h1 class="mt-1 text-lg font-bold text-slate-900" th:text="${error != null ? error : 'Terjadi Kesalahan'}">Terjadi Kesalahan</h1>
+        <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600"
+           th:text="${message != null and !#strings.isEmpty(message) ? message : 'Permintaan Anda tidak dapat diproses. Silakan coba lagi.'}">
+            Permintaan Anda tidak dapat diproses.
+        </p>
+        <p th:if="${path != null}" class="mt-2 truncate font-mono text-[11px] text-slate-400" th:text="${path}">/path</p>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+            <a href="/dashboard" class="inline-flex items-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">
+                <i class="fa-solid fa-house"></i> Ke Dashboard
+            </a>
+            <button type="button" onclick="history.back()" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

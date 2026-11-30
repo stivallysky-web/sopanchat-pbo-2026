@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c4a6e">
+    <title th:text="${title} + ' - SopanChat IT Del'">SopanChat IT Del</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c4a6e'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='bold' fill='white' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root { color-scheme: light; }
+        html { scroll-behavior: smooth; }
+        body { font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+        .sidebar-scroll { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+        .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        .nav-link { position: relative; }
+        .nav-link.is-active::before {
+            content: ""; position: absolute; left: 0; top: 20%; bottom: 20%;
+            width: 3px; border-radius: 9999px; background: #38bdf8;
+        }
+        .toast-enter { animation: toastIn .28s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+        .toast-progress { animation: toastBar 6s linear forwards; transform-origin: left; }
+        @keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+        .highlight-pulse { animation: highlightPulse 2.2s ease-out 1; }
+        @keyframes highlightPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(14,165,233,0); } 25% { box-shadow: 0 0 0 4px rgba(14,165,233,.35); } }
+        textarea, input, select { transition: border-color .15s, box-shadow .15s; }
+        summary { list-style: none; }
+        summary::-webkit-details-marker { display: none; }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+        @media print {
+            aside, header, footer, .no-print { display: none !important; }
+            .md\:pl-72 { padding-left: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+<div th:fragment="shell(content)" class="min-h-screen bg-slate-100">
+    <!-- Overlay untuk sidebar mobile -->
+    <div id="sidebarOverlay" class="fixed inset-0 z-30 hidden bg-slate-900/60 backdrop-blur-sm md:hidden"
+         onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+           class="sidebar-scroll fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col overflow-y-auto bg-slate-900 text-slate-200 shadow-2xl transition-transform duration-200 ease-out md:translate-x-0">
+        <div class="flex items-center gap-3 bg-gradient-to-br from-sky-900 via-sky-800 to-cyan-800 px-5 py-5 text-white">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/95 text-lg font-black text-sky-800 shadow-lg">
+                SC
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-lg font-bold leading-tight">SopanChat</h1>
+                <p class="text-[11px] text-sky-200">Asisten Izin CIS IT Del</p>
+            </div>
+            <button type="button" class="ml-auto rounded-lg p-2 text-sky-100 hover:bg-white/10 md:hidden"
+                    onclick="toggleSidebar(false)" aria-label="Tutup menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Profil singkat -->
+        <div class="border-b border-slate-800 bg-slate-800/50 px-4 py-4">
+            <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sm font-bold text-sky-300 ring-1 ring-sky-400/30"
+                     th:text="${#strings.substring(mahasiswa.namaLengkap, 0, 1)}">M</div>
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold text-white" th:text="${mahasiswa.namaLengkap}">Nama Mahasiswa</p>
+                    <p class="font-mono text-[11px] text-sky-400" th:text="${mahasiswa.nim}">11S25000</p>
+                </div>
+            </div>
+            <span class="mt-2.5 inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                  th:classappend="${mahasiswa.maba} ? 'border-amber-500/40 bg-amber-500/15 text-amber-300' : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'"
+                  th:text="${mahasiswa.kategoriMahasiswa}">Status</span>
+        </div>
+
+        <!-- Navigasi -->
+        <nav class="flex-1 space-y-1 px-3 py-4 text-sm">
+            <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Menu Utama</p>
+            <a href="/dashboard"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'dashboard'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-house w-4 text-center"></i> Dashboard
+            </a>
+
+            <p class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Asrama &amp; Kemahasiswaan</p>
+            <a href="/izin/sakit"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'sakit'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-notes-medical w-4 text-center text-rose-400"></i> Izin Sakit &amp; Klinik
+            </a>
+            <a href="/izin/bermalam"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'bermalam'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-moon w-4 text-center text-indigo-400"></i> Izin Bermalam (IB)
+            </a>
+            <a href="/izin/keluar"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'keluar'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-door-open w-4 text-center text-amber-400"></i> Izin Keluar (IK)
+            </a>
+            <a href="/izin/kolaboratif"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'kolaboratif'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-users w-4 text-center text-teal-400"></i> Izin Kolaboratif
+            </a>
+            <a href="/izin/ruangan"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'ruangan'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-building w-4 text-center text-sky-400"></i> Izin Ruangan
+            </a>
+
+            <p class="px-3 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[.14em] text-slate-500">Arsip &amp; Akun</p>
+            <a href="/riwayat"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'riwayat'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i> Riwayat Draf WA
+            </a>
+            <a href="/profil"
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 transition"
+               th:classappend="${activeMenu == 'profil'} ? 'is-active bg-sky-700 text-white font-semibold shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white'">
+                <i class="fa-solid fa-user-gear w-4 text-center"></i> Profil &amp; Kontak Asrama
+            </a>
+        </nav>
+
+        <div class="border-t border-slate-800 p-4">
+            <a href="/logout"
+               class="flex w-full items-center justify-center gap-2 rounded-lg bg-rose-600/90 px-3 py-2 text-sm font-medium text-white transition hover:bg-rose-600">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </a>
+        </div>
+    </aside>
+
+    <!-- Konten utama -->
+    <div class="flex min-h-screen flex-col md:pl-72">
+        <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button type="button" class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 md:hidden"
+                            onclick="toggleSidebar(true)" aria-label="Buka menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">SopanChat IT Del</p>
+                        <p class="truncate text-sm text-slate-600">
+                            <span th:if="${activeMenu == 'dashboard'}">Ringkasan aktivitas perizinan</span>
+                            <span th:if="${activeMenu == 'sakit'}">Izin sakit &amp; tindak lanjut klinik</span>
+                            <span th:if="${activeMenu == 'keluar'}">Izin keluar (IK)</span>
+                            <span th:if="${activeMenu == 'bermalam'}">Izin bermalam (IB)</span>
+                            <span th:if="${activeMenu == 'kolaboratif'}">Izin kolaboratif</span>
+                            <span th:if="${activeMenu == 'ruangan'}">Izin ruangan</span>
+                            <span th:if="${activeMenu == 'riwayat'}">Arsip draf pesan WhatsApp</span>
+                            <span th:if="${activeMenu == 'profil'}">Profil &amp; kontak keasramaan</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span th:if="${aiActive != null and aiActive}"
+                          class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
+                        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span> AI Aktif
+                    </span>
+                    <span th:if="${aiActive != null and !aiActive}"
+                          class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-700">
+                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span> Mode Template
+                    </span>
+                    <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1 pr-3 sm:flex">
+                        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-sky-700 text-[11px] font-bold text-white"
+                              th:text="${#strings.substring(mahasiswa.namaLengkap, 0, 1)}">M</span>
+                        <span class="max-w-[140px] truncate text-xs font-medium text-slate-700" th:text="${mahasiswa.namaLengkap}">Nama</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Notifikasi flash -->
+        <div class="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-end gap-2 px-4 sm:px-6">
+            <div th:if="${success}"
+                 class="toast-enter pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-lg">
+                <div class="flex items-start gap-3 p-3.5">
+                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                        <i class="fa-solid fa-check text-xs"></i>
+                    </span>
+                    <p class="flex-1 text-sm text-slate-700" th:text="${success}">Berhasil</p>
+                    <button type="button" class="text-slate-400 hover:text-slate-600" onclick="this.closest('div.toast-enter').remove()" aria-label="Tutup">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="toast-progress h-0.5 w-full bg-emerald-500"></div>
+            </div>
+
+            <div th:if="${error}"
+                 class="toast-enter pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl border border-rose-200 bg-white shadow-lg">
+                <div class="flex items-start gap-3 p-3.5">
+                    <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                        <i class="fa-solid fa-exclamation text-xs"></i>
+                    </span>
+                    <p class="flex-1 text-sm text-slate-700" th:text="${error}">Error</p>
+                    <button type="button" class="text-slate-400 hover:text-slate-600" onclick="this.closest('div.toast-enter').remove()" aria-label="Tutup">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="toast-progress h-0.5 w-full bg-rose-500"></div>
+            </div>
+        </div>
+
+        <!-- Isi halaman -->
+        <main class="flex-1 px-4 py-5 sm:px-6 sm:py-6">
+            <div th:insert="${content}"></div>
+        </main>
+
+        <footer class="border-t border-slate-200 bg-white px-4 py-3 text-[11px] text-slate-500 sm:px-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span>SopanChat &mdash; Proyek PBO 2026 Institut Teknologi Del</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Bahasa Indonesia Baku &bull; WhatsApp Ready
+                </span>
+            </div>
+        </footer>
+    </div>
+
+    <div id="liveToast" class="pointer-events-none fixed bottom-5 right-5 z-[60] flex w-full max-w-xs flex-col gap-2"></div>
+
+    <script>
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar || !overlay) return;
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('liveToast');
+            if (!container) return;
+            const isError = type === 'error';
+            const el = document.createElement('div');
+            el.className = 'pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-white p-3 shadow-lg toast-enter ' +
+                (isError ? 'border-rose-200' : 'border-emerald-200');
+            el.innerHTML = '<span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ' +
+                (isError ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600') + '">' +
+                '<i class="fa-solid ' + (isError ? 'fa-exclamation' : 'fa-check') + ' text-[10px]"></i></span>' +
+                '<p class="flex-1 text-xs leading-relaxed text-slate-700"></p>';
+            el.querySelector('p').textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        function copyPesan(elementId, btn) {
+            const el = document.getElementById(elementId);
+            const text = el ? (el.innerText || el.textContent || '') : '';
+            if (!text.trim()) {
+                showToast('Tidak ada teks yang bisa disalin.', 'error');
+                return;
+            }
+
+            const done = () => {
+                showToast('Pesan berhasil disalin. Siap ditempel di WhatsApp.');
+                if (btn) {
+                    const original = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Tersalin';
+                    btn.classList.add('bg-slate-800');
+                    setTimeout(() => {
+                        btn.innerHTML = original;
+                        btn.classList.remove('bg-slate-800');
+                    }, 1800);
+                }
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+            } else {
+                fallbackCopy(text, done);
+            }
+        }
+
+        function fallbackCopy(text, done) {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            try {
+                document.execCommand('copy');
+                done();
+            } catch (e) {
+                showToast('Gagal menyalin. Silakan pilih teks secara manual.', 'error');
+            }
+            area.remove();
+        }
+
+        function openWhatsApp(elementId) {
+            const el = document.getElementById(elementId);
+            const text = el ? (el.innerText || el.textContent || '') : '';
+            if (!text.trim()) return;
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        }
+
+        function submitOnce(form) {
+            const btn = form.querySelector('button[type="submit"]');
+            if (!btn) return true;
+            if (btn.dataset.loading === 'true') return false;
+            btn.dataset.loading = 'true';
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            const label = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Memproses...';
+            setTimeout(() => {
+                if (btn.dataset.loading === 'true') {
+                    btn.dataset.loading = 'false';
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                    btn.innerHTML = label;
+                }
+            }, 12000);
+            return true;
+        }
+
+        function toLocalInputValue(date) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) +
+                'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+        }
+
+        function initDateTimeInputs() {
+            const startNames = ['rencanaBerangkat', 'waktuMulai'];
+            const endNames = ['rencanaKembali', 'waktuSelesai'];
+
+            const startInputs = document.querySelectorAll('input[type="datetime-local"]');
+            startInputs.forEach((input) => {
+                const now = new Date();
+                now.setSeconds(0, 0);
+                now.setMinutes(Math.ceil(now.getMinutes() / 30) * 30);
+
+                if (startNames.includes(input.name)) {
+                    input.min = toLocalInputValue(now);
+                    if (!input.value) {
+                        const start = new Date(now.getTime() + 60 * 60 * 1000);
+                        input.value = toLocalInputValue(start);
+                    }
+                }
+                if (endNames.includes(input.name)) {
+                    if (!input.value) {
+                        const end = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+                        input.value = toLocalInputValue(end);
+                    }
+                }
+            });
+
+            startNames.forEach((name) => {
+                const start = document.querySelector('input[name="' + name + '"]');
+                if (!start) return;
+                const endName = name === 'rencanaBerangkat' ? 'rencanaKembali' : 'waktuSelesai';
+                const end = document.querySelector('input[name="' + endName + '"]');
+                if (!end) return;
+                const syncMin = () => {
+                    end.min = start.value;
+                    if (end.value && start.value && new Date(end.value) < new Date(start.value)) {
+                        end.value = start.value;
+                    }
+                };
+                start.addEventListener('change', syncMin);
+                syncMin();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDateTimeInputs();
+            document.querySelectorAll('.toast-enter').forEach((toast) => {
+                setTimeout(() => {
+                    if (toast && toast.parentNode) toast.remove();
+                }, 6000);
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                const overlay = document.getElementById('sidebarOverlay');
+                if (overlay) overlay.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

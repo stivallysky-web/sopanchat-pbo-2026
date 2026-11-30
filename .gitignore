@@ -1,0 +1,25 @@
+# Build output
+target/
+build/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & environment
+*.log
+.env
+.env.local
+app.log
+
+# Test reports
+surefire-reports/

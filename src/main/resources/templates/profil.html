@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Profil & Kontak Asrama')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: shell(~{::section})}">
+    <section class="mx-auto max-w-5xl space-y-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <!-- Kartu identitas -->
+            <div class="lg:col-span-1">
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div class="bg-gradient-to-br from-sky-900 to-cyan-700 px-5 py-6 text-center text-white">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/15 text-2xl font-black ring-4 ring-white/20"
+                             th:text="${#strings.substring(mahasiswa.namaLengkap, 0, 1)}">M</div>
+                        <h2 class="mt-3 text-lg font-bold leading-tight" th:text="${mahasiswa.namaLengkap}">Nama</h2>
+                        <p class="font-mono text-xs text-sky-200" th:text="${mahasiswa.nim}">NIM</p>
+                        <span class="mt-2 inline-block rounded-md border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide"
+                              th:classappend="${mahasiswa.maba} ? 'border-amber-300/40 bg-amber-400/20 text-amber-100' : 'border-emerald-300/40 bg-emerald-400/20 text-emerald-100'"
+                              th:text="${mahasiswa.kategoriMahasiswa}">Status</span>
+                    </div>
+                    <div class="space-y-3 p-5 text-sm">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700"><i class="fa-solid fa-graduation-cap text-xs"></i></span>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Program Studi / Kelas</p>
+                                <p class="font-medium text-slate-800"><span th:text="${mahasiswa.prodi}">Prodi</span> &bull; <span th:text="${mahasiswa.kelas}">Kelas</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700"><i class="fa-solid fa-bed text-xs"></i></span>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Asrama / Kamar</p>
+                                <p class="font-medium text-slate-800"><span th:text="${mahasiswa.namaAsrama}">Asrama</span> &bull; Kamar <span th:text="${mahasiswa.nomorKamar}">00</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><i class="fa-solid fa-address-book text-xs"></i></span>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Kontak Asrama Utama</p>
+                                <p class="font-medium text-slate-800" th:text="${mahasiswa.kontakAsramaUtama}">Kontak</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><i class="fa-solid fa-user-tie text-xs"></i></span>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Dosen Wali</p>
+                                <p class="font-medium text-slate-800" th:text="${mahasiswa.namaDosenWali != null and !#strings.isEmpty(mahasiswa.namaDosenWali) ? mahasiswa.namaDosenWali : 'Belum diisi'}">Dosen</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 rounded-xl border border-sky-100 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
+                    <p class="font-semibold"><i class="fa-solid fa-circle-info mr-1 text-sky-600"></i> Mengapa data ini penting?</p>
+                    <p class="mt-1 text-sky-800">Hierarki penerima pesan ditentukan dari status dan kontak asrama. Perbarui data setiap semester atau saat berganti pembina.</p>
+                </div>
+            </div>
+
+            <!-- Form profil -->
+            <div class="space-y-6 lg:col-span-2">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="mb-5 border-b border-slate-100 pb-4">
+                        <h2 class="text-lg font-bold text-slate-900">Profil &amp; Kontak Keasramaan</h2>
+                        <p class="mt-1 text-xs text-slate-500">Perbarui data kamar, Pembina Asrama, atau Abang/Kakak Asuh di sini.</p>
+                    </div>
+
+                    <form action="/profil" method="post" class="space-y-5" onsubmit="return submitOnce(this)">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="prodi" class="mb-1.5 block text-sm font-medium text-slate-700">Program Studi <span class="text-rose-500">*</span></label>
+                                <input id="prodi" type="text" name="prodi" required th:value="${mahasiswa.prodi}"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="kelas" class="mb-1.5 block text-sm font-medium text-slate-700">Kelas <span class="text-rose-500">*</span></label>
+                                <input id="kelas" type="text" name="kelas" required th:value="${mahasiswa.kelas}"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="namaAsrama" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Asrama <span class="text-rose-500">*</span></label>
+                                <input id="namaAsrama" type="text" name="namaAsrama" required th:value="${mahasiswa.namaAsrama}"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="nomorKamar" class="mb-1.5 block text-sm font-medium text-slate-700">Nomor Kamar <span class="text-rose-500">*</span></label>
+                                <input id="nomorKamar" type="text" name="nomorKamar" required th:value="${mahasiswa.nomorKamar}"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="namaKontakAsrama" class="mb-1.5 block text-sm font-medium text-slate-700"
+                                       th:text="${mahasiswa.maba} ? 'Nama Abang / Kakak Asuh *' : 'Nama Pembina Asrama *'">Kontak Asrama</label>
+                                <input id="namaKontakAsrama" type="text" name="namaKontakAsrama" required
+                                       th:value="${mahasiswa.maba ? mahasiswa.namaAbangKakakAsuh : mahasiswa.namaPembinaAsrama}"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="namaDosenWali" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Dosen Wali <span class="text-slate-400">(opsional)</span></label>
+                                <input id="namaDosenWali" type="text" name="namaDosenWali" th:value="${mahasiswa.namaDosenWali}"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan Profil
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Ganti password -->
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="mb-4 border-b border-slate-100 pb-4">
+                        <h2 class="text-lg font-bold text-slate-900">Keamanan Akun</h2>
+                        <p class="mt-1 text-xs text-slate-500">Ganti password secara berkala agar akun tetap aman.</p>
+                    </div>
+
+                    <form action="/profil/password" method="post" class="space-y-4" onsubmit="return validatePasswordForm(this)">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div>
+                                <label for="passwordLama" class="mb-1.5 block text-sm font-medium text-slate-700">Password Lama <span class="text-rose-500">*</span></label>
+                                <input id="passwordLama" type="password" name="passwordLama" required autocomplete="current-password"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="passwordBaru" class="mb-1.5 block text-sm font-medium text-slate-700">Password Baru <span class="text-rose-500">*</span></label>
+                                <input id="passwordBaru" type="password" name="passwordBaru" required minlength="6" autocomplete="new-password"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                            <div>
+                                <label for="konfirmasiPassword" class="mb-1.5 block text-sm font-medium text-slate-700">Konfirmasi <span class="text-rose-500">*</span></label>
+                                <input id="konfirmasiPassword" type="password" name="konfirmasiPassword" required minlength="6" autocomplete="new-password"
+                                       class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                            </div>
+                        </div>
+                        <p id="passwordHint" class="hidden text-xs font-medium text-rose-600">Konfirmasi password baru belum sama.</p>
+                        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            <i class="fa-solid fa-key"></i> Ganti Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<script>
+    function validatePasswordForm(form) {
+        const baru = form.passwordBaru.value;
+        const konfirmasi = form.konfirmasiPassword.value;
+        const hint = document.getElementById('passwordHint');
+        if (baru.length < 6) {
+            hint.textContent = 'Password baru minimal 6 karakter.';
+            hint.classList.remove('hidden');
+            form.passwordBaru.focus();
+            return false;
+        }
+        if (baru !== konfirmasi) {
+            hint.textContent = 'Konfirmasi password baru belum sama.';
+            hint.classList.remove('hidden');
+            form.konfirmasiPassword.focus();
+            return false;
+        }
+        hint.classList.add('hidden');
+        return submitOnce(form);
+    }
+</script>
+</body>
+</html>

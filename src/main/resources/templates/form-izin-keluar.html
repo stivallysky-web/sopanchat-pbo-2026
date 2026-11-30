@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Izin Keluar (IK)')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: shell(~{::section})}">
+    <section class="mx-auto max-w-5xl space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Request Konfirmasi Izin Keluar (IK)</h2>
+                <p class="text-sm text-slate-600">Draf WhatsApp konfirmasi pengajuan IK CIS kepada pihak terkait.</p>
+            </div>
+            <span class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-700">
+                <i class="fa-solid fa-door-open"></i> Kategori: Izin Keluar (IK)
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+                <form action="/izin/keluar" method="post" class="space-y-5" onsubmit="return submitOnce(this)">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="rencanaBerangkat" class="mb-1.5 block text-sm font-medium text-slate-700">Rencana Berangkat <span class="text-rose-500">*</span></label>
+                            <input id="rencanaBerangkat" type="datetime-local" name="rencanaBerangkat" required
+                                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                        </div>
+                        <div>
+                            <label for="rencanaKembali" class="mb-1.5 block text-sm font-medium text-slate-700">Rencana Kembali <span class="text-rose-500">*</span></label>
+                            <input id="rencanaKembali" type="datetime-local" name="rencanaKembali" required
+                                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="keperluan" class="mb-1.5 block text-sm font-medium text-slate-700">Keperluan IK <span class="text-rose-500">*</span></label>
+                        <textarea id="keperluan" name="keperluan" rows="4" required maxlength="1000"
+                                  placeholder="Contoh: Memperbaiki laptop/HP di Balige atau membeli kebutuhan perkuliahan."
+                                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100"></textarea>
+                        <p class="mt-1 text-[11px] text-slate-500">Tuliskan alasan secara jelas dan spesifik agar mudah dipahami penerima.</p>
+                    </div>
+
+                    <div>
+                        <label for="daftarMatkulTerdampak" class="mb-1.5 block text-sm font-medium text-slate-700">Mata Kuliah &amp; Dosen Terdampak <span class="text-slate-400">(jika ada)</span></label>
+                        <input id="daftarMatkulTerdampak" type="text" name="daftarMatkulTerdampak" maxlength="300"
+                               placeholder="Contoh: Jaringan Komputer (10S2001) - Bapak/Ibu Dosen"
+                               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-100">
+                    </div>
+
+                    <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Pesan Izin Keluar
+                    </button>
+                </form>
+            </div>
+
+            <div class="space-y-4">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900"><i class="fa-solid fa-users mr-1.5 text-sky-600"></i> Penerima pesan</h3>
+                    <ul class="mt-3 space-y-2.5 text-xs text-slate-600">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-check mt-0.5 text-emerald-500"></i>
+                            <span><strong class="text-slate-800">Asrama:</strong> <span th:text="${mahasiswa.kontakAsramaUtama}">Kontak</span></span>
+                        </li>
+                        <li class="flex items-start gap-2" th:if="${mahasiswa.namaDosenWali != null and !#strings.isEmpty(mahasiswa.namaDosenWali)}">
+                            <i class="fa-solid fa-circle-check mt-0.5 text-emerald-500"></i>
+                            <span><strong class="text-slate-800">Dosen Wali:</strong> <span th:text="${mahasiswa.namaDosenWali}">Dosen</span></span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-check mt-0.5 text-emerald-500"></i>
+                            <span><strong class="text-slate-800">Dosen Mata Kuliah:</strong> sesuai isian (bila ada)</span>
+                        </li>
+                    </ul>
+                    <div th:if="${mahasiswa.namaDosenWali == null or #strings.isEmpty(mahasiswa.namaDosenWali)}"
+                         class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-800">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                        Dosen wali belum diisi. <a href="/profil" class="font-semibold underline">Lengkapi profil</a> agar pesan ikut dibuat.
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-sky-100 bg-sky-50 p-5 text-xs leading-relaxed text-sky-900">
+                    <p class="font-semibold"><i class="fa-solid fa-lightbulb mr-1 text-sky-600"></i> Tips IK</p>
+                    <ul class="mt-2 space-y-1.5 text-sky-800">
+                        <li>&bull; Ajukan IK di CIS sebelum berangkat.</li>
+                        <li>&bull; Cantumkan waktu kembali yang realistis.</li>
+                        <li>&bull; Beri tahu dosen terdampak lebih awal.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

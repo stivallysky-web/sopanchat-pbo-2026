@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Izin Sakit & Klinik Del')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: shell(~{::section})}">
+    <section class="mx-auto max-w-6xl space-y-6">
+        <!-- Header -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">Izin Sakit &amp; Tindak Lanjut Klinik IT Del</h2>
+                <p class="text-sm text-slate-600">Pilih tahap perizinan sesuai kondisi Anda saat ini.</p>
+            </div>
+            <span class="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700">
+                <i class="fa-solid fa-notes-medical"></i> Kategori: Izin Sakit
+            </span>
+        </div>
+
+        <!-- Info penerima -->
+        <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
+            <i class="fa-solid fa-route text-sky-600"></i>
+            <span class="font-semibold text-slate-800">Jalur pesan asrama:</span>
+            <span th:if="${mahasiswa.maba}">MABA &rarr; <strong th:text="${mahasiswa.kontakAsramaUtama}">Abang/Kakak Asuh</strong> &rarr; Pembina Asrama</span>
+            <span th:unless="${mahasiswa.maba}">Reguler &rarr; <strong th:text="${mahasiswa.kontakAsramaUtama}">Pembina Asrama</strong></span>
+        </div>
+
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <!-- Tahap 1 -->
+            <div class="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-100 bg-gradient-to-br from-amber-50/80 to-white p-5 sm:p-6">
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                            <i class="fa-solid fa-kit-medical"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-block rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">Tahap 1</span>
+                            <h3 class="mt-1 text-lg font-bold leading-tight text-slate-900">Laporan Sakit Awal</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-500">
+                                Untuk kondisi sakit yang baru dirasakan dan belum memiliki surat klinik.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-900">
+                        <i class="fa-solid fa-paper-plane mr-1"></i>
+                        Pesan otomatis dibuat untuk <strong th:text="${mahasiswa.kontakAsramaUtama}">Kontak Asrama</strong>
+                        <span th:if="${mahasiswa.maba}">(diteruskan ke Pembina Asrama &amp; bantuan kendaraan klinik)</span>
+                        serta Dosen Pengampu bila diisi.
+                    </div>
+                </div>
+
+                <form action="/izin/sakit/awal" method="post" class="flex flex-1 flex-col gap-5 p-5 sm:p-6" onsubmit="return submitOnce(this)">
+                    <div>
+                        <div class="mb-1.5 flex items-center justify-between gap-2">
+                            <label for="keluhan" class="text-sm font-medium text-slate-700">Keluhan / Kondisi Sakit <span class="text-rose-500">*</span></label>
+                            <span id="keluhanCount" class="text-[11px] tabular-nums text-slate-400">0/1000</span>
+                        </div>
+                        <textarea id="keluhan" name="keluhan" rows="4" required maxlength="1000"
+                                  placeholder="Contoh: Demam tinggi dan pusing sejak pagi sehingga perlu berobat ke Klinik Del."
+                                  class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-100"
+                                  oninput="updateCounter(this, 'keluhanCount', 1000)"></textarea>
+                        <p class="mt-1 text-[11px] text-slate-500">Jelaskan gejala, sejak kapan dirasakan, dan rencana berobat.</p>
+                    </div>
+
+                    <div>
+                        <label for="sesiMataKuliah" class="mb-1.5 block text-sm font-medium text-slate-700">Sesi &amp; Mata Kuliah Hari Ini <span class="text-slate-400">(opsional)</span></label>
+                        <input id="sesiMataKuliah" type="text" name="sesiMataKuliah" maxlength="150"
+                               placeholder="Contoh: Sesi 1-2 (08.00-10.00) PBO"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-100">
+                    </div>
+
+                    <div>
+                        <label for="daftarDosenMatkul" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Dosen Pengampu Hari Ini <span class="text-slate-400">(opsional)</span></label>
+                        <input id="daftarDosenMatkul" type="text" name="daftarDosenMatkul" maxlength="150"
+                               placeholder="Contoh: Bapak/Ibu Dosen PBO"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-100">
+                    </div>
+
+                    <div class="rounded-xl border border-amber-100 bg-amber-50/60 p-3.5 text-[11px] leading-relaxed text-amber-900">
+                        <p class="font-semibold"><i class="fa-solid fa-list-check mr-1"></i> Pesan yang dibuat akan memuat</p>
+                        <ul class="mt-1.5 space-y-1">
+                            <li>&bull; Identitas, prodi, dan kontak asrama Anda.</li>
+                            <li>&bull; Keluhan serta sesi mata kuliah hari ini.</li>
+                            <li>&bull; Permintaan bantuan kendaraan klinik (khusus MABA).</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" class="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Pesan Sakit Awal
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tahap 2 -->
+            <div class="flex h-full flex-col overflow-hidden rounded-2xl border-2 border-rose-200 bg-white shadow-sm">
+                <div class="border-b border-rose-100 bg-gradient-to-br from-rose-50/80 to-white p-5 sm:p-6">
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                            <i class="fa-solid fa-file-medical"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-block rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-800">Tahap 2 &bull; AI Vision</span>
+                            <h3 class="mt-1 text-lg font-bold leading-tight text-slate-900">Upload Surat Sakit Klinik Del</h3>
+                            <p class="mt-1 text-xs leading-relaxed text-slate-500">
+                                AI membaca nomor surat, diagnosa, dan periode istirahat dari surat resmi.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 rounded-xl border border-rose-100 bg-rose-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-rose-900">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>
+                        Ditujukan ke <strong>Pembina Asrama</strong> dan <strong>Dosen Pengampu</strong> bila diisi.
+                        <span th:if="${aiActive == null or !aiActive}" class="mt-1 block font-semibold">API key Gemini belum diset &mdash; isi data manual di bawah agar pesan tetap lengkap.</span>
+                    </div>
+                </div>
+
+                <form action="/izin/sakit/klinik" method="post" enctype="multipart/form-data" class="flex flex-1 flex-col gap-5 p-5 sm:p-6" onsubmit="return validateKlinikForm(this)">
+                    <div>
+                        <span class="mb-1.5 block text-sm font-medium text-slate-700">File Surat Keterangan Sakit</span>
+                        <label id="fileDropzone" for="fileSurat"
+                               class="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-rose-300 hover:bg-rose-50/50">
+                            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-rose-100 text-rose-600 transition group-hover:scale-105">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </span>
+                            <span id="fileName" class="mt-2 text-xs font-semibold text-slate-700">Klik atau seret file ke sini</span>
+                            <span class="mt-0.5 text-[10px] text-slate-500">JPG, PNG, WEBP, atau PDF &bull; maksimal 8 MB</span>
+                        </label>
+                        <input id="fileSurat" type="file" name="fileSurat" accept="image/jpeg,image/png,image/webp,application/pdf"
+                               class="sr-only" onchange="handleFile(this)">
+
+                        <div id="filePreview" class="mt-2 hidden items-center gap-2 rounded-lg border border-rose-100 bg-rose-50 px-3 py-2">
+                            <i id="filePreviewIcon" class="fa-solid fa-file-lines text-rose-500"></i>
+                            <span id="filePreviewName" class="min-w-0 flex-1 truncate text-[11px] font-medium text-rose-800"></span>
+                            <span id="filePreviewSize" class="shrink-0 text-[10px] text-rose-600"></span>
+                            <button type="button" onclick="clearFile()" class="shrink-0 rounded p-1 text-rose-400 hover:bg-rose-100 hover:text-rose-600" aria-label="Hapus file">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="namaPembinaTujuan" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Pembina Asrama Tujuan <span class="text-rose-500">*</span></label>
+                        <input id="namaPembinaTujuan" type="text" name="namaPembinaTujuan" required maxlength="120"
+                               placeholder="Contoh: Bapak/Ibu Pembina Asrama"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                    </div>
+
+                    <div>
+                        <label for="sesiKlinik" class="mb-1.5 block text-sm font-medium text-slate-700">Sesi Mata Kuliah <span class="text-slate-400">(opsional)</span></label>
+                        <input id="sesiKlinik" type="text" name="sesiMataKuliah" maxlength="150" placeholder="Contoh: Sesi 1-4 (08.00-12.00)"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                    </div>
+
+                    <div>
+                        <label for="dosenKlinik" class="mb-1.5 block text-sm font-medium text-slate-700">Dosen Pengampu <span class="text-slate-400">(opsional)</span></label>
+                        <input id="dosenKlinik" type="text" name="daftarDosenMatkul" maxlength="150" placeholder="Contoh: Bapak/Ibu Dosen PBO"
+                               class="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                    </div>
+
+                    <details class="group rounded-xl border border-slate-200 bg-slate-50/70">
+                        <summary class="flex cursor-pointer list-none items-center gap-2 px-3.5 py-3 text-xs font-semibold text-slate-700">
+                            <i class="fa-solid fa-keyboard text-slate-400"></i>
+                            <span class="min-w-0 flex-1">Isi data surat manual <span class="font-normal text-slate-500">(opsional jika tidak mengunggah file)</span></span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform group-open:rotate-180"></i>
+                        </summary>
+                        <div class="space-y-3 border-t border-slate-200 p-3.5">
+                            <div>
+                                <label for="manualNomor" class="mb-1 block text-[11px] font-medium text-slate-600">Nomor Surat</label>
+                                <input id="manualNomor" type="text" name="manualNomor" maxlength="120" placeholder="mis: 2183/SKS-KD/X/2026"
+                                       class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-100">
+                            </div>
+                            <div>
+                                <label for="manualDiagnosa" class="mb-1 block text-[11px] font-medium text-slate-600">Diagnosa</label>
+                                <input id="manualDiagnosa" type="text" name="manualDiagnosa" maxlength="200" placeholder="mis: Acute nasopharyngitis"
+                                       class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-100">
+                            </div>
+                            <div>
+                                <label for="manualPeriode" class="mb-1 block text-[11px] font-medium text-slate-600">Periode Istirahat</label>
+                                <input id="manualPeriode" type="text" name="manualPeriode" maxlength="120" placeholder="mis: 1 hari, 05 Okt 2026"
+                                       class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-100">
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="submit" class="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-200">
+                        <i class="fa-solid fa-file-medical"></i> Proses Surat &amp; Generate Pesan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-600 shadow-sm">
+            <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info mr-1 text-sky-600"></i> Catatan</p>
+            <p class="mt-1">Setelah dibuat, draf pesan dapat disalin atau dibuka langsung di WhatsApp dari halaman Riwayat. Pastikan data surat sudah benar sebelum dikirim ke pihak terkait.</p>
+        </div>
+    </section>
+</div>
+<script>
+    const MAX_FILE_MB = 8;
+    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+    function updateCounter(input, targetId, max) {
+        const el = document.getElementById(targetId);
+        if (el) el.textContent = input.value.length + '/' + max;
+    }
+
+    function handleFile(input) {
+        const preview = document.getElementById('filePreview');
+        const nameEl = document.getElementById('fileName');
+        const dropzone = document.getElementById('fileDropzone');
+        if (!input.files || input.files.length === 0) {
+            resetFileUi();
+            return;
+        }
+
+        const file = input.files[0];
+        if (file.size > MAX_FILE_MB * 1024 * 1024) {
+            showToast('Ukuran file melebihi ' + MAX_FILE_MB + ' MB.', 'error');
+            clearFile();
+            return;
+        }
+        if (file.type && !ALLOWED_TYPES.includes(file.type)) {
+            showToast('Format file harus JPG, PNG, WEBP, atau PDF.', 'error');
+            clearFile();
+            return;
+        }
+
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        nameEl.textContent = file.name;
+        nameEl.classList.add('text-rose-700');
+        dropzone.classList.add('border-rose-300', 'bg-rose-50/50');
+
+        document.getElementById('filePreviewName').textContent = file.name;
+        document.getElementById('filePreviewSize').textContent = sizeMb + ' MB';
+        const icon = document.getElementById('filePreviewIcon');
+        icon.className = 'fa-solid ' + (file.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image') + ' text-rose-500';
+        preview.classList.remove('hidden');
+        preview.classList.add('flex');
+    }
+
+    function clearFile() {
+        const input = document.getElementById('fileSurat');
+        if (input) input.value = '';
+        resetFileUi();
+    }
+
+    function resetFileUi() {
+        const nameEl = document.getElementById('fileName');
+        const dropzone = document.getElementById('fileDropzone');
+        const preview = document.getElementById('filePreview');
+        if (nameEl) {
+            nameEl.textContent = 'Klik atau seret file ke sini';
+            nameEl.classList.remove('text-rose-700');
+        }
+        if (dropzone) dropzone.classList.remove('border-rose-300', 'bg-rose-50/50');
+        if (preview) {
+            preview.classList.add('hidden');
+            preview.classList.remove('flex');
+        }
+    }
+
+    function validateKlinikForm(form) {
+        const hasFile = form.fileSurat.files.length > 0;
+        const hasManual = ['manualNomor', 'manualDiagnosa', 'manualPeriode']
+            .some((name) => form[name] && form[name].value.trim() !== '');
+        if (!hasFile && !hasManual) {
+            showToast('Unggah surat keterangan sakit atau isi minimal satu data manual surat klinik.', 'error');
+            return false;
+        }
+        return submitOnce(form);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const dropzone = document.getElementById('fileDropzone');
+        const input = document.getElementById('fileSurat');
+        if (!dropzone || !input) return;
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('border-rose-400', 'bg-rose-50');
+            });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+            dropzone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('border-rose-400', 'bg-rose-50');
+            });
+        });
+        dropzone.addEventListener('drop', (e) => {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                handleFile(input);
+            }
+        });
+
+        const keluhan = document.getElementById('keluhan');
+        if (keluhan) updateCounter(keluhan, 'keluhanCount', 1000);
+    });
+</script>
+</body>
+</html>

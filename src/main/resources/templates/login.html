@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0c4a6e">
+    <title>Masuk - SopanChat IT Del</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c4a6e'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='bold' fill='white' text-anchor='middle'%3ESC%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+        .field:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 4px rgba(2,132,199,.12); }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100">
+<div class="flex min-h-screen">
+    <!-- Panel branding -->
+    <div class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-sky-950 via-sky-900 to-cyan-800 p-10 text-white lg:flex">
+        <div class="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl"></div>
+
+        <div class="relative flex items-center gap-3">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-lg font-black text-sky-800 shadow-lg">SC</div>
+            <div>
+                <h1 class="text-xl font-bold leading-tight">SopanChat IT Del</h1>
+                <p class="text-xs text-sky-200">Asisten Izin CIS Institut Teknologi Del</p>
+            </div>
+        </div>
+
+        <div class="relative max-w-md">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-sky-100">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Didukung Gemini AI
+            </span>
+            <h2 class="mt-4 text-3xl font-bold leading-tight">Susun pesan izin yang sopan, rapi, dan siap kirim.</h2>
+            <p class="mt-3 text-sm leading-relaxed text-sky-100">
+                Kelola izin sakit, izin keluar, izin bermalam, izin kolaboratif, dan izin ruangan
+                dalam satu tempat &mdash; lengkap dengan draf WhatsApp sesuai hierarki CIS IT Del.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-sky-100">
+                <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300"><i class="fa-solid fa-check text-[10px]"></i></span> Bahasa Indonesia baku dan formal</li>
+                <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300"><i class="fa-solid fa-check text-[10px]"></i></span> Hierarki MABA &amp; mahasiswa reguler</li>
+                <li class="flex items-center gap-3"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300"><i class="fa-solid fa-check text-[10px]"></i></span> Riwayat tersimpan dan siap disalin</li>
+            </ul>
+        </div>
+
+        <p class="relative text-[11px] text-sky-300">Proyek PBO 2026 &bull; Institut Teknologi Del</p>
+    </div>
+
+    <!-- Form login -->
+    <div class="flex w-full items-center justify-center px-4 py-8 lg:w-1/2">
+        <div class="w-full max-w-md">
+            <div class="mb-6 flex items-center gap-3 lg:hidden">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-800 text-base font-black text-white shadow">SC</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900">SopanChat IT Del</h1>
+                    <p class="text-xs text-slate-500">Asisten Izin CIS IT Del</p>
+                </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
+                <h2 class="text-2xl font-bold text-slate-900">Masuk ke akun</h2>
+                <p class="mt-1 text-sm text-slate-500">Gunakan NIM dan password yang terdaftar.</p>
+
+                <div th:if="${error}" class="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800" role="alert">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 text-rose-500"></i>
+                    <span th:text="${error}">Pesan error</span>
+                </div>
+
+                <form action="/login" method="post" class="mt-6 space-y-4" onsubmit="return submitOnce(this)">
+                    <div>
+                        <label for="nim" class="mb-1.5 block text-sm font-medium text-slate-700">NIM Mahasiswa</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-slate-400">
+                                <i class="fa-regular fa-id-card text-sm"></i>
+                            </span>
+                            <input id="nim" type="text" name="nim" required autocomplete="username"
+                                   th:value="${nimTerakhir}"
+                                   placeholder="Contoh: 11S25050"
+                                   class="field w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3.5 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center text-slate-400">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                            </span>
+                            <input id="password" type="password" name="password" required autocomplete="current-password"
+                                   placeholder="Masukkan password"
+                                   class="field w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-11 text-sm">
+                            <button type="button" onclick="togglePassword('password', this)"
+                                    class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-slate-400 hover:text-slate-600"
+                                    aria-label="Tampilkan password">
+                                <i class="fa-regular fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 focus:outline-none focus:ring-4 focus:ring-sky-200">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke SopanChat
+                    </button>
+                </form>
+
+                <div class="mt-6 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+                    Belum memiliki akun?
+                    <a href="/register" class="font-semibold text-sky-700 hover:underline">Daftar sebagai mahasiswa</a>
+                </div>
+            </div>
+
+            <p class="mt-5 text-center text-[11px] leading-relaxed text-slate-400">
+                Dengan masuk, Anda menyetujui penggunaan data profil untuk menyusun draf pesan perizinan.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(id, btn) {
+        const input = document.getElementById(id);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+            btn.setAttribute('aria-label', 'Sembunyikan password');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+            btn.setAttribute('aria-label', 'Tampilkan password');
+        }
+    }
+
+    function submitOnce(form) {
+        const btn = form.querySelector('button[type="submit"]');
+        if (!btn || btn.dataset.loading === 'true') return false;
+        btn.dataset.loading = 'true';
+        btn.disabled = true;
+        btn.classList.add('opacity-70', 'cursor-not-allowed');
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memeriksa...';
+        setTimeout(() => {
+            if (btn.dataset.loading === 'true') {
+                btn.dataset.loading = 'false';
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke SopanChat';
+            }
+        }, 10000);
+        return true;
+    }
+</script>
+</body>
+</html>
